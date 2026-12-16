@@ -139,7 +139,7 @@ li.completed span {
 <div class="container">
 
     <h1>My Task Manager</h1>
-    <p class="subtitle">Organize your daily activities</p>
+    <p class="subtitle">Organize Your Daily Activities</p>
 
     <div class="input-area">
         <input
