@@ -4,7 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEON - Creative World</title>
+<title>NEON - 3D Creative World</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <style>
 * {
@@ -20,12 +22,14 @@ body {
     background:#080817;
     color:white;
     overflow-x:hidden;
-    transition:.4s;
 }
 
-body.light {
-    background:#f1f3ff;
-    color:#15152d;
+#canvas3d {
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:-1;
 }
 
 nav {
@@ -33,13 +37,13 @@ nav {
     top:15px;
     left:4%;
     width:92%;
-    padding:20px;
+    padding:18px;
     display:flex;
     justify-content:space-between;
     align-items:center;
-    background:rgba(20,20,40,.85);
-    backdrop-filter:blur(15px);
-    border:1px solid #333;
+    background:rgba(15,15,40,.8);
+    backdrop-filter:blur(20px);
+    border:1px solid #00ffff55;
     border-radius:20px;
     z-index:100;
 }
@@ -48,6 +52,13 @@ nav {
     font-size:27px;
     font-weight:bold;
     color:cyan;
+    text-shadow:0 0 20px cyan;
+}
+
+.menu {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
 }
 
 nav a {
@@ -58,11 +69,6 @@ nav a {
 }
 
 nav a:hover { color:cyan; }
-
-.menu {
-    display:flex;
-    align-items:center;
-}
 
 #theme {
     padding:10px;
@@ -79,14 +85,13 @@ nav a:hover { color:cyan; }
     align-items:center;
     text-align:center;
     padding:120px 20px 50px;
-    background:
-    radial-gradient(circle at center,
-    #21134d 0%,#080817 65%);
+    perspective:1000px;
 }
 
 .hero h1 {
-    font-size:clamp(40px,8vw,90px);
-    animation:show 1.5s ease;
+    font-size:clamp(38px,8vw,90px);
+    text-shadow:0 0 20px cyan,0 0 50px #a000ff;
+    animation:hero 2s ease;
 }
 
 .hero h1 span { color:cyan; }
@@ -94,7 +99,12 @@ nav a:hover { color:cyan; }
 .hero p {
     font-size:20px;
     margin:25px;
-    color:#bbb;
+    color:#ccc;
+}
+
+.hero h2 {
+    color:#ff00ff;
+    margin-bottom:25px;
 }
 
 .btn {
@@ -106,16 +116,17 @@ nav a:hover { color:cyan; }
     font-size:16px;
     cursor:pointer;
     transition:.4s;
+    box-shadow:0 0 20px #00ffff66;
 }
 
 .btn:hover {
-    transform:scale(1.1);
-    box-shadow:0 0 30px cyan;
+    transform:translateY(-8px) scale(1.1);
+    box-shadow:0 0 40px cyan;
 }
 
-@keyframes show {
-    from {opacity:0;transform:translateY(60px);}
-    to {opacity:1;transform:translateY(0);}
+@keyframes hero {
+    from {opacity:0;transform:translateY(100px) rotateX(30deg);}
+    to {opacity:1;transform:translateY(0) rotateX(0);}
 }
 
 section:not(.hero) {
@@ -127,6 +138,7 @@ section:not(.hero) {
     font-size:42px;
     color:cyan;
     margin-bottom:25px;
+    text-shadow:0 0 15px cyan;
 }
 
 .subtitle {
@@ -139,20 +151,24 @@ section:not(.hero) {
 .cards {
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:25px;
+    gap:30px;
+    perspective:1000px;
 }
 
 .card {
     padding:40px 25px;
     background:rgba(255,255,255,.06);
-    border:1px solid rgba(0,255,255,.25);
+    border:1px solid rgba(0,255,255,.3);
     border-radius:20px;
-    transition:.5s;
+    backdrop-filter:blur(12px);
+    transition:transform .3s,box-shadow .3s;
+    transform-style:preserve-3d;
 }
 
 .card:hover {
-    transform:translateY(-15px) scale(1.02);
-    box-shadow:0 0 30px rgba(0,255,255,.25);
+    transform:translateY(-15px) rotateY(8deg) rotateX(5deg);
+    box-shadow:0 15px 40px #00ffff44;
+    border-color:cyan;
 }
 
 .card h3 {
@@ -166,10 +182,13 @@ section:not(.hero) {
     line-height:1.7;
 }
 
-.icon { font-size:45px; }
+.icon {
+    font-size:45px;
+    transform:translateZ(35px);
+}
 
 .about {
-    background:rgba(100,0,255,.06);
+    background:rgba(100,0,255,.08);
 }
 
 .stats {
@@ -182,6 +201,7 @@ section:not(.hero) {
 .stat h2 {
     color:cyan;
     font-size:45px;
+    text-shadow:0 0 15px cyan;
 }
 
 .stat p {
@@ -202,21 +222,19 @@ section:not(.hero) {
     display:flex;
     justify-content:center;
     align-items:center;
-    font-size:50px;
+    font-size:60px;
     transition:.5s;
+    box-shadow:0 0 20px #00ffff22;
 }
 
 .gallery div:hover {
-    transform:scale(1.05) rotate(2deg);
+    transform:scale(1.08) rotateY(15deg) rotateX(10deg);
+    box-shadow:0 0 40px cyan;
 }
 
-.projects .card {
-    min-height:220px;
-}
+.projects .card { min-height:220px; }
 
-.review {
-    font-style:italic;
-}
+.review { font-style:italic; }
 
 .contact {
     background:rgba(0,255,255,.04);
@@ -227,7 +245,7 @@ section:not(.hero) {
     width:100%;
     padding:16px;
     margin:10px 0;
-    border:1px solid #444;
+    border:1px solid #00ffff55;
     border-radius:10px;
     background:#17172b;
     color:white;
@@ -249,13 +267,13 @@ footer {
 
 .reveal {
     opacity:0;
-    transform:translateY(60px);
+    transform:translateY(70px) rotateX(10deg);
     transition:1s;
 }
 
 .reveal.active {
     opacity:1;
-    transform:translateY(0);
+    transform:translateY(0) rotateX(0);
 }
 
 #top {
@@ -274,17 +292,46 @@ footer {
     z-index:99;
 }
 
+body.light {
+    background:#f1f3ff;
+    color:#15152d;
+}
+
+body.light nav {
+    background:rgba(255,255,255,.85);
+}
+
+body.light nav a { color:#15152d; }
+
+body.light .card {
+    background:rgba(255,255,255,.8);
+}
+
 @media(max-width:700px) {
-    nav { padding:12px; }
-    nav a { margin:5px; font-size:11px; }
-    .logo { font-size:19px; }
+    nav {
+        padding:12px;
+        flex-direction:column;
+        gap:10px;
+    }
+
+    nav a {
+        margin:5px;
+        font-size:11px;
+    }
+
+    .logo { font-size:20px; }
+
     .heading { font-size:32px; }
+
+    .hero p { font-size:16px; }
 }
 
 </style>
 </head>
 
 <body>
+
+<canvas id="canvas3d"></canvas>
 
 <nav>
     <div class="logo">NEON.</div>
@@ -298,16 +345,12 @@ footer {
     </div>
 </nav>
 
-<!-- HOME -->
-
 <section class="hero" id="home">
     <h1>WELCOME TO <span>NEON WORLD</span></h1>
     <p>Dream Big. Create More. Explore Everything.</p>
-    <h2 id="typing" style="color:#ff00ff;margin-bottom:25px;"></h2>
+    <h2 id="typing"></h2>
     <button class="btn" onclick="go('about')">EXPLORE NOW 🚀</button>
 </section>
-
-<!-- ABOUT -->
 
 <section class="about reveal" id="about">
     <h2 class="heading">ABOUT OUR WORLD</h2>
@@ -338,13 +381,9 @@ footer {
     </div>
 </section>
 
-<!-- SERVICES -->
-
 <section class="reveal" id="services">
     <h2 class="heading">OUR SERVICES</h2>
-    <p class="subtitle">
-        Discover our creative services and digital solutions.
-    </p>
+    <p class="subtitle">Discover our creative services and digital solutions.</p>
 
     <div class="cards">
         <div class="card">
@@ -352,19 +391,16 @@ footer {
             <h3>Web Design</h3>
             <p>Modern and attractive website designs.</p>
         </div>
-
         <div class="card">
             <div class="icon">💻</div>
             <h3>Development</h3>
             <p>Powerful and responsive web applications.</p>
         </div>
-
         <div class="card">
             <div class="icon">🚀</div>
             <h3>Innovation</h3>
             <p>Creative ideas and next generation technology.</p>
         </div>
-
         <div class="card">
             <div class="icon">📱</div>
             <h3>Mobile Design</h3>
@@ -372,8 +408,6 @@ footer {
         </div>
     </div>
 </section>
-
-<!-- GALLERY -->
 
 <section class="about reveal" id="gallery">
     <h2 class="heading">OUR GALLERY</h2>
@@ -389,8 +423,6 @@ footer {
     </div>
 </section>
 
-<!-- PROJECTS -->
-
 <section class="projects reveal" id="projects">
     <h2 class="heading">OUR PROJECTS</h2>
     <p class="subtitle">Explore some of our creative concepts.</p>
@@ -401,13 +433,11 @@ footer {
             <h3>Website Project</h3>
             <p>A futuristic website experience.</p>
         </div>
-
         <div class="card">
             <div class="icon">🎮</div>
             <h3>Gaming Project</h3>
             <p>An interactive gaming concept.</p>
         </div>
-
         <div class="card">
             <div class="icon">🤖</div>
             <h3>AI Project</h3>
@@ -415,8 +445,6 @@ footer {
         </div>
     </div>
 </section>
-
-<!-- REVIEWS -->
 
 <section class="about reveal" id="reviews">
     <h2 class="heading">WHAT PEOPLE SAY</h2>
@@ -427,13 +455,11 @@ footer {
             <p>"Amazing design and beautiful animations!"</p>
             <h3>- Alex</h3>
         </div>
-
         <div class="card review">
             <h3>⭐⭐⭐⭐⭐</h3>
             <p>"A wonderful and creative digital experience."</p>
             <h3>- David</h3>
         </div>
-
         <div class="card review">
             <h3>⭐⭐⭐⭐⭐</h3>
             <p>"Really impressive modern website."</p>
@@ -441,8 +467,6 @@ footer {
         </div>
     </div>
 </section>
-
-<!-- CONTACT -->
 
 <section class="contact reveal" id="contact">
     <h2 class="heading">CONTACT US</h2>
@@ -468,9 +492,134 @@ footer {
 
 <script>
 
-// Page navigation
+// 3D BACKGROUND
 
-function go(id) {
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth/window.innerHeight,
+    0.1,
+    1000
+);
+
+const renderer = new THREE.WebGLRenderer({
+    canvas:document.getElementById("canvas3d"),
+    alpha:true,
+    antialias:true
+});
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+camera.position.z = 5;
+
+// 3D glowing sphere
+
+const geometry = new THREE.IcosahedronGeometry(1.5,2);
+
+const material = new THREE.MeshStandardMaterial({
+    color:0x7700ff,
+    wireframe:true,
+    emissive:0x3300ff,
+    emissiveIntensity:1
+});
+
+const sphere = new THREE.Mesh(geometry,material);
+scene.add(sphere);
+
+// Inner sphere
+
+const innerGeometry = new THREE.SphereGeometry(0.8,32,32);
+
+const innerMaterial = new THREE.MeshBasicMaterial({
+    color:0x00ffff,
+    wireframe:true
+});
+
+const innerSphere = new THREE.Mesh(innerGeometry,innerMaterial);
+scene.add(innerSphere);
+
+// Lights
+
+const light = new THREE.PointLight(0x00ffff,3);
+light.position.set(3,3,4);
+scene.add(light);
+
+const light2 = new THREE.PointLight(0xff00ff,3);
+light2.position.set(-3,-3,4);
+scene.add(light2);
+
+// Stars
+
+const starGeometry = new THREE.BufferGeometry();
+const starCount = 1500;
+const positions = [];
+
+for(let i=0;i<starCount;i++){
+    positions.push(
+        (Math.random()-.5)*100,
+        (Math.random()-.5)*100,
+        (Math.random()-.5)*100
+    );
+}
+
+starGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(positions,3)
+);
+
+const starMaterial = new THREE.PointsMaterial({
+    color:0x00ffff,
+    size:0.06
+});
+
+const stars = new THREE.Points(starGeometry,starMaterial);
+scene.add(stars);
+
+// Mouse movement
+
+let mouseX=0;
+let mouseY=0;
+
+document.addEventListener("mousemove",e=>{
+    mouseX=(e.clientX/window.innerWidth-.5)*2;
+    mouseY=(e.clientY/window.innerHeight-.5)*2;
+});
+
+// Animation
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    sphere.rotation.x += 0.002;
+    sphere.rotation.y += 0.004;
+
+    innerSphere.rotation.x -= 0.003;
+    innerSphere.rotation.y += 0.005;
+
+    stars.rotation.y += 0.0003;
+
+    sphere.position.x += (mouseX*.5-sphere.position.x)*.02;
+    sphere.position.y += (-mouseY*.5-sphere.position.y)*.02;
+
+    renderer.render(scene,camera);
+}
+
+animate();
+
+// Responsive canvas
+
+window.addEventListener("resize",()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// Navigation
+
+function go(id){
     document.getElementById(id).scrollIntoView({
         behavior:"smooth"
     });
@@ -478,79 +627,84 @@ function go(id) {
 
 // Typing animation
 
-const words = [
+const words=[
     "Welcome to the Future 🚀",
     "Create Your Dreams ✨",
     "Explore New Worlds 🌌"
 ];
 
-let wi=0, ci=0;
+let wi=0,ci=0;
 
-function typing() {
-    document.getElementById("typing").textContent =
+function typing(){
+    document.getElementById("typing").textContent=
         words[wi].substring(0,ci++);
 
-    if(ci > words[wi].length) {
+    if(ci>words[wi].length){
         setTimeout(()=>{
             ci=0;
             wi=(wi+1)%words.length;
             typing();
         },1200);
-    } else {
+    }else{
         setTimeout(typing,90);
     }
 }
 
 typing();
 
-// Theme toggle
+// Theme
 
-function toggleTheme() {
+function toggleTheme(){
     document.body.classList.toggle("light");
-    document.getElementById("theme").textContent =
-        document.body.classList.contains("light") ? "☀️" : "🌙";
+
+    document.getElementById("theme").textContent=
+        document.body.classList.contains("light")?"☀️":"🌙";
 }
 
 // Scroll reveal
 
-function reveal() {
+function reveal(){
+
     document.querySelectorAll(".reveal").forEach(el=>{
-        if(el.getBoundingClientRect().top < window.innerHeight-100) {
+        if(el.getBoundingClientRect().top<window.innerHeight-100){
             el.classList.add("active");
         }
     });
 
-    document.getElementById("top").style.display =
-        window.scrollY > 400 ? "block" : "none";
+    document.getElementById("top").style.display=
+        window.scrollY>400?"block":"none";
 }
 
 window.addEventListener("scroll",reveal);
 reveal();
 
-// Animated counters
+// Counter animation
 
-let counted = false;
+let counted=false;
 
-const observer = new IntersectionObserver(entries=>{
+const observer=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
-        if(entry.isIntersecting && !counted) {
-            counted = true;
+        if(entry.isIntersecting&&!counted){
+
+            counted=true;
 
             document.querySelectorAll(".counter").forEach(counter=>{
-                let target = +counter.dataset.target;
-                let current = 0;
-                let step = Math.max(1,Math.ceil(target/60));
 
-                let timer = setInterval(()=>{
-                    current += step;
+                let target=+counter.dataset.target;
+                let current=0;
+                let step=Math.max(1,Math.ceil(target/60));
 
-                    if(current >= target) {
-                        current = target;
+                let timer=setInterval(()=>{
+                    current+=step;
+
+                    if(current>=target){
+                        current=target;
                         clearInterval(timer);
                     }
 
-                    counter.textContent = current;
+                    counter.textContent=current;
                 },25);
+
             });
         }
     });
@@ -560,16 +714,15 @@ observer.observe(document.querySelector(".stats"));
 
 // Contact form demo
 
-function sendMessage(e) {
+function sendMessage(e){
     e.preventDefault();
+
     alert("Thank you! Your demo message is ready. Connect a backend to receive messages.");
+
     e.target.reset();
 }
 
 </script>
-
-</body>
-</html>
 
 </body>
 </html>
